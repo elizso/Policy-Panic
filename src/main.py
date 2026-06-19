@@ -2,6 +2,7 @@ from game import Game
 import interface
 import pygame
 import sys
+from data import ministers
 
 pygame.init()
 
@@ -22,10 +23,15 @@ while running :
     screen.fill((30, 35, 45))
     policy_buttons = []
     policies = game.getPolicies()
+    minister_buttons = []
 
     for i, policy in enumerate(policies):
         rect = pygame.Rect(500, 100 + i * 120, 450, 80)
         policy_buttons.append((rect, i))
+
+    for i, minister in enumerate(ministers.ministers):
+        rect = pygame.Rect(320, 190 + i * 140, 560, 110)
+        minister_buttons.append((rect, i))
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -34,11 +40,14 @@ while running :
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_pos = pygame.mouse.get_pos()
 
-            for rect, policyInd in policy_buttons:
-                if rect.collidepoint(mouse_pos) and not game.isOver:
-                    game.take_turn(policyInd)
-                    if game.is_over():
-                        game.isOver = True
+            if game.chooseMinister:
+                for rect, ministerInd in minister_buttons:
+                    if rect.collidepoint(mouse_pos):
+                        game.choose_minister(ministerInd)
+            else:
+                for rect, policyInd in policy_buttons:
+                    if rect.collidepoint(mouse_pos) and not game.isOver:
+                        game.take_turn(policyInd)
 
 
     title = font.render("Policy Panic", True, (255, 255, 255))
@@ -61,6 +70,25 @@ while running :
         y += 45
 
     interface.draw_text(screen, "Choose a policy:", 500, 50, font)
+
+    if game.chooseMinister:
+        screen.fill((20, 22, 30))
+
+        interface.draw_text(screen, "Cabinet Appointment", 420, 80, font)
+        interface.draw_text(screen, "Choose your Treasurer", 430, 120, small_font, (220, 220, 220))
+
+        for rect, ministerInd in minister_buttons:
+            pygame.draw.rect(screen, (70, 80, 105), rect, border_radius=12)
+            pygame.draw.rect(screen, (210, 210, 210), rect, width=2, border_radius=12)
+
+            minister = ministers.ministers[ministerInd] 
+
+            interface.draw_text(screen, minister.name, rect.x + 20, rect.y + 20, font)
+            interface.draw_text(screen, minister.description, rect.x + 20, rect.y + 60, small_font, (230, 230, 230))
+
+        pygame.display.flip()
+        clock.tick(60)
+        continue
 
     for rect, policyInd in policy_buttons:
         pygame.draw.rect(screen, (70, 80, 100), rect, border_radius=8)

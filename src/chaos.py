@@ -10,12 +10,15 @@ class OppositionLeader:
         self.support = 35
 
     def attack(self, state):
-        damage = self.populism // 2 + random.randint(-2, 2)
+        damage = self.populism // 3 + random.randint(-1, 1)
+
+        if state.approval > 60:
+            damage = 0
 
         if state.approval < 35:
             damage += 1
 
         state.approval -= damage
-        self.support += max(1, damage // 3)
+        self.support += 1
 
         return (f"🗣️ {self.name} attacks the government. Approval -{damage}")

@@ -1,6 +1,7 @@
 from policy import Policy
 from chaos import OppositionLeader
 
+
 opposition_leaders = [
     OppositionLeader("Max Strongman", "Populist", 9, 4),
     OppositionLeader("Clara Bishop", "Technocrat", 3, 8),
